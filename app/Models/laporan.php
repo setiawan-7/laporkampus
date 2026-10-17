@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Laporan extends Model
 {
@@ -19,4 +20,8 @@ class Laporan extends Model
         'status',
         'lokasi',
     ];
+    public function user(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'user_id');
+}
 }

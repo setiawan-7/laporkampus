@@ -59,11 +59,30 @@ Route::get('/admin/laporan', function () {
     return view('daftar-laporan', compact('laporans'));
 });
 
+
 Route::get('/admin/laporan/detail', function (\Illuminate\Http\Request $request) {
-    $laporan = \App\Models\laporan::findOrFail($request->query('id'));
+    $laporan = \App\Models\Laporan::findOrFail($request->query('id'));
 
     return view('detail-laporan-admin', compact('laporan'));
 });
+
+Route::post('/admin/laporan/{id}/status', function (\Illuminate\Http\Request $request, $id) {
+    $data = $request->validate([
+        'status' => 'required|in:Menunggu,Diproses,Selesai',
+    ]);
+
+    $laporan = \App\Models\Laporan::findOrFail($id);
+
+    $laporan->update([
+        'status' => $data['status'],
+    ]);
+
+    return redirect('/admin/laporan/detail?id=' . $id)
+        ->with('success', 'Status laporan berhasil disimpan.');
+})->name('admin.laporan.status');
+
+
+;
 
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.store');

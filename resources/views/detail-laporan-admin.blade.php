@@ -287,12 +287,12 @@
 
                     <div class="field">
                         <label>Nama Pelapor</label>
-                        <p>{{ $laporan->nama_pelapor }}</p>
+                        <p>{{ $laporan->user->name ?? 'Data Mahasiswa tidak tersedia' }}</p>
                     </div>
 
                     <div class="field">
                         <label>NIM</label>
-                        <p>{{ $laporan->nim }}</p>
+                        <p>{{ $laporan->user->nim ?? 'Data NIM tidak tersedia' }}</p>
                     </div>
 
                     <div class="field">
@@ -360,15 +360,16 @@
                 <section class="panel">
                     <h2>Tindak Lanjut Admin</h2>
 
-                    <form id="statusForm">
+                    <form id="statusForm" action="{{ route('admin.laporan.status', $laporan->id) }}" method="POST">
+    @csrf
                         <div class="field">
                             <label for="status">Status Laporan</label>
 
-                            <select id="status" required>
-                                <option value="Baru">Baru</option>
-                                <option value="Diproses">Diproses</option>
-                                <option value="Selesai">Selesai</option>
-                            </select>
+                            <select id="status" name="status" required>
+    <option value="Menunggu" {{ $laporan->status === 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
+    <option value="Diproses" {{ $laporan->status === 'Diproses' ? 'selected' : '' }}>Diproses</option>
+    <option value="Selesai" {{ $laporan->status === 'Selesai' ? 'selected' : '' }}>Selesai</option>
+</select>
                         </div>
 
                         <div class="field">
@@ -382,10 +383,11 @@
                             Simpan Perubahan
                         </button>
 
-                        <div class="notice" id="notice">
-                            Perubahan contoh berhasil ditampilkan.
-                            Data belum disimpan ke database.
-                        </div>
+                        @if (session('success'))
+    <div class="notice" style="display: block;">
+        {{ session('success') }}
+    </div>
+@endif
                     </form>
                 </section>
             </div>
@@ -395,20 +397,7 @@
 </div>
 
 <script>
-    document.getElementById('statusForm').addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const status = document.getElementById('status').value;
-        const catatan = document.getElementById('catatan').value;
-        const notice = document.getElementById('notice');
-
-        notice.textContent =
-            'Status contoh diubah menjadi "' + status +
-            '". Catatan: ' + (catatan || 'Tidak ada catatan') +
-            '. Perubahan belum disimpan ke database.';
-
-        notice.style.display = 'block';
-    });
+    
 </script>
 
 </body>
