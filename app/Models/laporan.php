@@ -19,6 +19,7 @@ class Laporan extends Model
         'unit_tujuan',
         'status',
         'lokasi',
+        'catatan',
     ];
     public function user(): BelongsTo
 {

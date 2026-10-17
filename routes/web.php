@@ -66,20 +66,24 @@ Route::get('/admin/laporan/detail', function (\Illuminate\Http\Request $request)
     return view('detail-laporan-admin', compact('laporan'));
 });
 
+
 Route::post('/admin/laporan/{id}/status', function (\Illuminate\Http\Request $request, $id) {
     $data = $request->validate([
         'status' => 'required|in:Menunggu,Diproses,Selesai',
+        'catatan' => 'nullable|string|max:5000',
     ]);
 
     $laporan = \App\Models\Laporan::findOrFail($id);
 
     $laporan->update([
         'status' => $data['status'],
+        'catatan' => $data['catatan'] ?? null,
     ]);
 
     return redirect('/admin/laporan/detail?id=' . $id)
-        ->with('success', 'Status laporan berhasil disimpan.');
+        ->with('success', 'Status dan catatan laporan berhasil disimpan.');
 })->name('admin.laporan.status');
+
 
 
 ;

@@ -373,11 +373,13 @@
                         </div>
 
                         <div class="field">
-                            <label for="catatan">Catatan Admin</label>
-
-                            <textarea id="catatan"
-                                placeholder="Tuliskan catatan tindak lanjut..."></textarea>
-                        </div>
+    <label for="catatan">Catatan Admin</label>
+    <textarea
+        id="catatan"
+        name="catatan"
+        placeholder="Tuliskan catatan tindak lanjut..."
+    >{{ old('catatan', $laporan->catatan) }}</textarea>
+</div>
 
                         <button class="button" type="submit">
                             Simpan Perubahan
