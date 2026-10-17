@@ -282,42 +282,37 @@
 
             <div>
                 <section class="panel">
-                    <span class="report-code">LP-001</span>
-                    <h2>Wi-Fi Gedung Sering Terputus</h2>
+                    <span class="report-code">LP-{{ str_pad($laporan->id, 3, '0', STR_PAD_LEFT) }}</span>
+                    <h2>{{ $laporan->judul }}</h2>
 
                     <div class="field">
                         <label>Nama Pelapor</label>
-                        <p>Mahasiswa Contoh</p>
+                        <p>{{ $laporan->nama_pelapor }}</p>
                     </div>
 
                     <div class="field">
                         <label>NIM</label>
-                        <p>20260001</p>
+                        <p>{{ $laporan->nim }}</p>
                     </div>
 
                     <div class="field">
                         <label>Tanggal Laporan</label>
-                        <p>13 Oktober 2026</p>
+                        <p>{{ $laporan->created_at->format('d M Y') }}</p>
                     </div>
 
                     <div class="field">
                         <label>Kategori Laporan</label>
-                        <p>Fasilitas</p>
+                        <p>{{ $laporan->kategori }}</p>
                     </div>
 
                     <div class="field">
                         <label>Lokasi</label>
-                        <p>Gedung Perkuliahan, Lantai 2</p>
+                        <p>{{ $laporan->lokasi }}</p>
                     </div>
 
                     <div class="field">
                         <label>Deskripsi Keluhan</label>
-                        <p>
-                            Koneksi Wi-Fi di lantai 2 sering terputus ketika
-                            digunakan untuk mengakses materi kuliah dan
-                            mengerjakan tugas. Kondisi ini mengganggu kegiatan
-                            belajar mahasiswa.
-                        </p>
+                        <p>{{ $laporan->deskripsi }}</p>
                     </div>
                 </section>
 

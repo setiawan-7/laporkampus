@@ -58,8 +58,11 @@ Route::get('/admin/laporan', function () {
 
     return view('daftar-laporan', compact('laporans'));
 });
-Route::get('/admin/laporan/detail', function () {
-    return view('detail-laporan-admin');
+
+Route::get('/admin/laporan/detail', function (\Illuminate\Http\Request $request) {
+    $laporan = \App\Models\laporan::findOrFail($request->query('id'));
+
+    return view('detail-laporan-admin', compact('laporan'));
 });
 
 Route::post('/register', [AuthController::class, 'register'])
