@@ -1,0 +1,69 @@
+<?php
+use App\Http\Controllers\laporanController;
+use App\Http\Controllers\AuthController;
+use Illuminate\Support\Facades\Route;
+
+
+Route::get('/', function () {
+    return view('welcome');
+});
+Route::get('/login', function () {
+    return view('login');
+})->name('login');
+
+Route::get('/register', function () {
+    return view('register');
+})->name('register');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+    $laporans = \App\Models\laporan::where('user_id', \Illuminate\Support\Facades\Auth::id())
+        ->latest()
+        ->get();
+
+    $totalLaporan = $laporans->count();
+
+    $laporanDiproses = $laporans->where('status', 'Diproses')->count();
+
+    $laporanSelesai = $laporans->where('status', 'Selesai')->count();
+
+    return view('dashboard', compact(
+        'laporans',
+        'totalLaporan',
+        'laporanDiproses',
+        'laporanSelesai'
+    ));
+});
+
+    Route::get('/buat-laporan', function () {
+        return view('buat-laporan');
+    });
+
+    Route::get('/riwayat', [LaporanController::class, 'index'])
+        ->name('riwayat');
+
+    Route::post('/laporan', [LaporanController::class, 'store'])
+        ->name('laporan.store');
+    Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
+});
+
+Route::get('/login-admin', function () {
+    return view('login-admin');
+});
+Route::get('/dashboard-admin', function () {
+    return view('dashboard-admin');
+});
+Route::get('/admin/laporan', function () {
+    $laporans = \App\Models\laporan::latest()->get();
+
+    return view('daftar-laporan', compact('laporans'));
+});
+Route::get('/admin/laporan/detail', function () {
+    return view('detail-laporan-admin');
+});
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.store');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
