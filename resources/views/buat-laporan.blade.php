@@ -166,7 +166,7 @@
                 menyarankan kategori, prioritas, dan unit tujuan laporan.
             </div>
 
-            <form action="{{ route('laporan.store') }}" method="POST">
+            <form action="{{ route('laporan.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <label for="judul">Judul Laporan</label>
                 <input
@@ -187,8 +187,21 @@
                     <option>Teknologi dan Sistem Informasi</option>
                     <option>Lainnya</option>
                 </select>
+                
+</select>
 
-                <label for="lokasi">Lokasi Kejadian</label>
+<label for="prioritas">Prioritas Laporan</label>
+<select id="prioritas" name="prioritas" required>
+    <option value="">Pilih prioritas</option>
+    <option value="Rendah">Rendah</option>
+    <option value="Sedang">Sedang</option>
+    <option value="Tinggi">Tinggi</option>
+</select>
+
+<label for="lokasi">Lokasi Kejadian</label>
+
+
+                
                 <input
                     type="text"
                     id="lokasi"
@@ -204,6 +217,18 @@
                     placeholder="Jelaskan keluhan secara lengkap..."
                     required
                 ></textarea>
+                
+<label for="bukti">Bukti Keluhan (Foto)</label>
+<input
+    type="file"
+    id="bukti"
+    name="bukti"
+    accept="image/jpeg,image/png,image/jpg"
+>
+<p style="font-size: 12px; color: #666;">
+    Format yang diperbolehkan: JPG, JPEG, atau PNG.
+</p>
+
 
                 <button type="submit">Kirim Laporan</button>
                 <a href="/dashboard" class="cancel">Batal</a>

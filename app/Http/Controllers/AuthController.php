@@ -80,16 +80,25 @@ public function loginAdmin(Request $request)
         ->onlyInput('email');
 }
 
+
 public function logout(Request $request)
 {
+    $isAdmin = Auth::check() && Auth::user()->role === 'admin';
+
     Auth::logout();
 
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
+    if ($isAdmin) {
+        return redirect('/login-admin')
+            ->with('success', 'Admin berhasil logout.');
+    }
+
     return redirect('/login')
         ->with('success', 'Anda berhasil logout.');
 }
+
 
 
     }

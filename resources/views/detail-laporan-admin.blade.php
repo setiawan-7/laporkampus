@@ -314,6 +314,25 @@
                         <label>Deskripsi Keluhan</label>
                         <p>{{ $laporan->deskripsi }}</p>
                     </div>
+                    
+@if ($laporan->bukti)
+    <div class="field">
+        <label>Bukti Keluhan</label>
+        <a href="{{ asset('storage/' . $laporan->bukti) }}" target="_blank">
+            <img
+                src="{{ asset('storage/' . $laporan->bukti) }}"
+                alt="Bukti Keluhan"
+                style="max-width: 100%; width: 400px; border-radius: 10px; border: 1px solid #e6ebf2;"
+            >
+        </a>
+    </div>
+@else
+    <div class="field">
+        <label>Bukti Keluhan</label>
+        <p class="muted">Mahasiswa tidak melampirkan foto bukti.</p>
+    </div>
+@endif
+
                 </section>
 
                 <section class="panel">
