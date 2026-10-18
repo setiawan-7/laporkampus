@@ -199,6 +199,7 @@
             <th>Kategori</th>
             <th>Prioritas</th>
             <th>Status</th>
+            <th>Bukti Foto</th>
             <th>Catatan Admin</th>
         </tr>
     </thead>
@@ -210,8 +211,25 @@
                 <td>{{ $laporan->created_at->format('d/m/Y') }}</td>
                 <td>{{ $laporan->kategori ?? '-' }}</td>
                 <td>{{ $laporan->prioritas ?? '-' }}</td>
-                <td>{{ $laporan->status }}</td>
-                <td>{{ $laporan->catatan ?: 'Belum ada catatan' }}</td>
+                
+<td>{{ $laporan->status }}</td>
+
+<td>
+    @if ($laporan->bukti)
+        <a href="{{ asset('storage/' . $laporan->bukti) }}" target="_blank">
+            <img
+                src="{{ asset('storage/' . $laporan->bukti) }}"
+                alt="Bukti Keluhan"
+                style="width: 90px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;"
+            >
+        </a>
+    @else
+        <span class="muted">Tidak ada foto</span>
+    @endif
+</td>
+
+<td>{{ $laporan->catatan ?: 'Belum ada catatan' }}</td>
+
             </tr>
         @empty
             <tr>
