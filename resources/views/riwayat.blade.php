@@ -190,43 +190,40 @@
 
         <section class="card">
             <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Judul Laporan</th>
-                            <th>Tanggal</th>
-                            <th>Kategori</th>
-                            <th>Prioritas</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    
-<tbody>
-    @forelse ($laporans as $laporan)
+                
+<table>
+    <thead>
         <tr>
-            <td>{{ $laporan->judul }}</td>
-            <td>{{ $laporan->created_at->format('d/m/Y') }}</td>
-            <td>{{ $laporan->kategori }}</td>
-            <td>{{ $laporan->prioritas ?? '-' }}</td>
-            <td>{{ $laporan->status }}</td>
+            <th>Judul Laporan</th>
+            <th>Tanggal</th>
+            <th>Kategori</th>
+            <th>Prioritas</th>
+            <th>Status</th>
+            <th>Catatan Admin</th>
         </tr>
-    @empty
-        <tr>
-            <td colspan="5">Belum ada laporan.</td>
-        </tr>
-    @endforelse
-</tbody>
+    </thead>
 
+    <tbody>
+        @forelse ($laporans as $laporan)
+            <tr>
+                <td>{{ $laporan->judul }}</td>
+                <td>{{ $laporan->created_at->format('d/m/Y') }}</td>
+                <td>{{ $laporan->kategori ?? '-' }}</td>
+                <td>{{ $laporan->prioritas ?? '-' }}</td>
+                <td>{{ $laporan->status }}</td>
+                <td>{{ $laporan->catatan ?: 'Belum ada catatan' }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="6" class="empty">
+                    Belum ada laporan yang dikirim.<br>
+                    Laporan kamu akan ditampilkan di sini.
+                </td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
 
-                    <tbody>
-                        <tr>
-                            <td colspan="5" class="empty">
-                                Belum ada laporan yang dikirim.<br>
-                                Laporan kamu akan ditampilkan di sini.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
     </main>
