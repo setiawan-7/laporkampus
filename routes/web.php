@@ -47,25 +47,26 @@ Route::middleware('auth')->group(function () {
     ->name('logout');
 });
 
+
 Route::get('/login-admin', function () {
     return view('login-admin');
 });
+
+Route::post('/login-admin', [\App\Http\Controllers\AuthController::class, 'loginAdmin']);
+
 Route::get('/dashboard-admin', function () {
     return view('dashboard-admin');
-});
+})->middleware('admin');
+
 Route::get('/admin/laporan', function () {
-    $laporans = \App\Models\laporan::latest()->get();
-
+    $laporans = \App\Models\Laporan::latest()->get();
     return view('daftar-laporan', compact('laporans'));
-});
-
+})->middleware('admin');
 
 Route::get('/admin/laporan/detail', function (\Illuminate\Http\Request $request) {
     $laporan = \App\Models\Laporan::findOrFail($request->query('id'));
-
     return view('detail-laporan-admin', compact('laporan'));
-});
-
+})->middleware('admin');
 
 Route::post('/admin/laporan/{id}/status', function (\Illuminate\Http\Request $request, $id) {
     $data = $request->validate([
@@ -82,12 +83,9 @@ Route::post('/admin/laporan/{id}/status', function (\Illuminate\Http\Request $re
 
     return redirect('/admin/laporan/detail?id=' . $id)
         ->with('success', 'Status dan catatan laporan berhasil disimpan.');
-})->name('admin.laporan.status');
-
-
+})->name('admin.laporan.status')->middleware('admin');
 
 ;
-
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.store');
 

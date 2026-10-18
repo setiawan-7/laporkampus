@@ -52,6 +52,34 @@ public function login(Request $request)
         ->onlyInput('email');
 }
 
+public function loginAdmin(Request $request)
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|string',
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        if (Auth::user()->role !== 'admin') {
+            Auth::logout();
+
+            return back()->withErrors([
+                'email' => 'Akun ini bukan akun admin.',
+            ])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return redirect('/dashboard-admin');
+    }
+
+    return back()
+        ->withErrors([
+            'email' => 'Email atau password admin salah.',
+        ])
+        ->onlyInput('email');
+}
+
 public function logout(Request $request)
 {
     Auth::logout();

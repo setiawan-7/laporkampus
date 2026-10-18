@@ -127,25 +127,36 @@
             penanganan keluhan mahasiswa.
         </p>
 
-        <form>
-            <label for="email">Email Admin</label>
-            <input
-                type="email"
-                id="email"
-                placeholder="Masukkan email admin"
-                required
-            >
+        
+<form action="{{ url('/login-admin') }}" method="POST">
+    @csrf
 
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Masukkan password"
-                required
-            >
+    <label for="email">Email Admin</label>
+    <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Masukkan email admin"
+        value="{{ old('email') }}"
+        required
+    >
 
-            <button type="submit">Masuk sebagai Admin</button>
-        </form>
+    <label for="password">Password</label>
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Masukkan password"
+        required
+    >
+
+    @if ($errors->any())
+        <p style="color: red;">{{ $errors->first() }}</p>
+    @endif
+
+    <button type="submit">Masuk sebagai Admin</button>
+</form>
+
 
         <a href="/login" class="back">
             ← Kembali ke Login Mahasiswa
