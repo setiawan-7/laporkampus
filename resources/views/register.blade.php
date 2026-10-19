@@ -124,10 +124,6 @@
             <input type="text" id="name" name="name"
                    placeholder="Masukkan nama lengkap" required>
 
-            <label for="nim">NIM</label>
-            <input type="text" id="nim" name="nim"
-                   placeholder="Masukkan NIM" required>
-
             <label for="email">Email Mahasiswa</label>
             <input type="email" id="email" name="email"
                    placeholder="Masukkan email" required>

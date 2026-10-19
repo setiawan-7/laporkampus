@@ -2,6 +2,7 @@
 use App\Http\Controllers\laporanController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 
 Route::get('/', function () {
@@ -40,9 +41,26 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/riwayat', [LaporanController::class, 'index'])
         ->name('riwayat');
-
     Route::post('/laporan', [LaporanController::class, 'store'])
         ->name('laporan.store');
+        
+Route::post('/laporan/{id}/batalkan', function ($id) {
+    $laporan = \App\Models\Laporan::where('user_id', \Illuminate\Support\Facades\Auth::id())
+        ->findOrFail($id);
+
+    if ($laporan->status !== 'Menunggu') {
+        return redirect('/riwayat')
+            ->with('error', 'Laporan tidak dapat dibatalkan karena sudah ditangani.');
+    }
+
+    $laporan->update([
+        'status' => 'Dibatalkan',
+    ]);
+
+    return redirect('/riwayat')
+        ->with('success', 'Laporan berhasil dibatalkan.');
+})->middleware('auth')->name('laporan.batalkan');
+
     Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 });
@@ -53,6 +71,13 @@ Route::get('/login-admin', function () {
 });
 
 Route::post('/login-admin', [\App\Http\Controllers\AuthController::class, 'loginAdmin']);
+Route::post('/logout-admin', function () {
+    Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect('/login-admin');
+})->name('logout-admin');
 
 Route::get('/dashboard-admin', function () {
     return view('dashboard-admin');

@@ -14,14 +14,12 @@ public function register(Request $request)
 {
     $data = $request->validate([
         'name' => 'required|string|max:255',
-        'nim' => 'required|string|max:30|unique:users,nim',
         'email' => 'required|email|max:255|unique:users,email',
         'password' => 'required|string|min:8',
     ]);
 
     User::create([
         'name' => $data['name'],
-        'nim' => $data['nim'],
         'email' => $data['email'],
         'password' => Hash::make($data['password']),
     ]);

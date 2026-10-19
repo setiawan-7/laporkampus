@@ -201,6 +201,7 @@
             <th>Status</th>
             <th>Bukti Foto</th>
             <th>Catatan Admin</th>
+            <th>Aksi</th>
         </tr>
     </thead>
 
@@ -230,10 +231,27 @@
 
 <td>{{ $laporan->catatan ?: 'Belum ada catatan' }}</td>
 
+<td>
+    @if ($laporan->status === 'Menunggu')
+        <form action="{{ route('laporan.batalkan', $laporan->id) }}"
+              method="POST"
+              onsubmit="return confirm('Yakin ingin membatalkan laporan ini?')">
+            @csrf
+            <button type="submit"
+                    style="background: #dc2626; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">
+                Batalkan
+            </button>
+        </form>
+    @else
+        <span class="muted">-</span>
+    @endif
+</td>
+
+
             </tr>
         @empty
             <tr>
-                <td colspan="6" class="empty">
+                <td colspan="8" class="empty">
                     Belum ada laporan yang dikirim.<br>
                     Laporan kamu akan ditampilkan di sini.
                 </td>

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::buat-laporan('laporan', function (Blueprint $table) {
+        Schema::create('laporan', function (Blueprint $table) {
     $table->id();
     $table->foreignId('user_id')->nullable()
           ->constrained('users')->nullOnDelete();

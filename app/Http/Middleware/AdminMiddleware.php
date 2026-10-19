@@ -16,7 +16,7 @@ class AdminMiddleware
         }
 
         if (Auth::user()->role !== 'admin') {
-            return redirect('/dashboard');
+            return redirect('/login-admin');
         }
 
         return $next($request);

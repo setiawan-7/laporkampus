@@ -238,7 +238,7 @@
         <section class="content">
             <div class="welcome">
                 <div>
-                    <h1>Halo, Mahasiswa! 👋</h1>
+                    <h1>Halo, {{ Auth::user()->name }}! 👋</h1>
                     <p class="muted">
                         Pantau dan kelola laporan keluhan kampusmu di sini.
                     </p>

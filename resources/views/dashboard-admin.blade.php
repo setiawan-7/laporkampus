@@ -244,6 +244,30 @@
                 flex-direction: column;
             }
         }
+        
+
+.logout-button {
+    display: block;
+    width: 100%;
+    padding: 13px 12px;
+    margin-bottom: 7px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #dce5f3;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #2563eb;
+    color: white;
+}
+
+
     </style>
 </head>
 
@@ -259,7 +283,10 @@
         <nav class="menu">
             <a href="/dashboard-admin" class="active">Dashboard</a>
             <a href="/admin/laporan">Daftar Laporan</a>
-            <a href="/login-admin">Keluar</a>
+            <form action="{{ route('logout-admin') }}" method="POST">
+    @csrf
+    <button type="submit" class="logout-button">Keluar</button>
+</form>
         </nav>
     </aside>
 
