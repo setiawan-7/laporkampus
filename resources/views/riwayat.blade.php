@@ -217,16 +217,16 @@
 
 <td>
     @if ($laporan->bukti)
-        <a href="{{ asset('storage/' . $laporan->bukti) }}" target="_blank">
-            <img
-                src="{{ asset('storage/' . $laporan->bukti) }}"
-                alt="Bukti Keluhan"
-                style="width: 90px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;"
-            >
-        </a>
-    @else
-        <span class="muted">Tidak ada foto</span>
-    @endif
+    <a href="{{ route('laporan.bukti', $laporan->id) }}" target="_blank">
+        <img
+            src="{{ route('laporan.bukti', $laporan->id) }}"
+            alt="Bukti Keluhan"
+            style="width: 90px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;"
+        >
+    </a>
+@else
+    <span class="muted">Tidak ada foto</span>
+@endif
 </td>
 
 <td>{{ $laporan->catatan ?: 'Belum ada catatan' }}</td>

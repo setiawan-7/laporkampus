@@ -43,7 +43,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 | Area Mahasiswa
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware('mahasiswa')->group(function () {
+    Route::get('/laporan/{id}/bukti', [LaporanController::class, 'bukti'])
+    ->name('laporan.bukti');
     Route::get('/dashboard', function () {
         $laporans = Laporan::where('user_id', Auth::id())
             ->latest()
@@ -88,6 +90,7 @@ Route::middleware('auth')->group(function () {
 
 // Catatan: route ini sebelumnya memang tanpa middleware 'auth', dibiarkan apa adanya.
 Route::post('/laporan', [LaporanController::class, 'store'])
+->middleware('mahasiswa')
     ->name('laporan.store');
 
 /*
@@ -116,6 +119,8 @@ Route::post('/logout-admin', function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware('admin')->group(function () {
+    Route::get('/admin/laporan/{id}/bukti', [LaporanController::class, 'bukti'])
+    ->name('admin.laporan.bukti');
     Route::get('/dashboard-admin', function () {
         $totalLaporan = Laporan::count();
         $laporanBaru = Laporan::where('status', 'Menunggu')->count();

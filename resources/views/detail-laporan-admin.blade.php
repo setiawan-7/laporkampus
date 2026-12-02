@@ -318,9 +318,9 @@
 @if ($laporan->bukti)
     <div class="field">
         <label>Bukti Keluhan</label>
-        <a href="{{ asset('storage/' . $laporan->bukti) }}" target="_blank">
+        <a href="{{ route('admin.laporan.bukti', $laporan->id) }}" target="_blank">
             <img
-                src="{{ asset('storage/' . $laporan->bukti) }}"
+                src="{{ route('admin.laporan.bukti', $laporan->id) }}"
                 alt="Bukti Keluhan"
                 style="max-width: 100%; width: 400px; border-radius: 10px; border: 1px solid #e6ebf2;"
             >

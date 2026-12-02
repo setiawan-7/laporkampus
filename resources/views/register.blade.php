@@ -129,22 +129,32 @@
     <p style="color: green;">{{ session('success') }}</p>
 @endif
 
-        <form action="{{ route('register.store') }}" method="POST">
-            @csrf
-            <label for="name">Nama Lengkap</label>
-            <input type="text" id="name" name="name"
-                   placeholder="Masukkan nama lengkap" required>
+        
+<form action="{{ route('register.store') }}" method="POST">
+    @csrf
 
-            <label for="email">Email Mahasiswa</label>
-            <input type="email" id="email" name="email"
-                   placeholder="Masukkan email" required>
+    <label for="name">Nama Lengkap</label>
+    <input type="text" id="name" name="name"
+           placeholder="Masukkan nama lengkap"
+           value="{{ old('name') }}" required>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password"
-                   placeholder="Buat password" required>
+    <label for="email">Email Mahasiswa</label>
+    <input type="email" id="email" name="email"
+           placeholder="Masukkan email"
+           value="{{ old('email') }}" required>
 
-            <button type="submit">Daftar Sekarang</button>
-        </form>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password"
+           placeholder="Buat password" required>
+
+    <label for="access_code">Kode Akses Mahasiswa</label>
+    <input type="password" id="access_code" name="access_code"
+           placeholder="Masukkan kode akses mahasiswa"
+           autocomplete="off" required>
+
+    <button type="submit">Daftar Sekarang</button>
+</form>
+
 
         <p class="login">
             Sudah punya akun?

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\laporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class laporanController extends Controller
 {
@@ -30,7 +31,7 @@ class laporanController extends Controller
 $buktiPath = null;
 
 if ($request->hasFile('bukti')) {
-    $buktiPath = $request->file('bukti')->store('bukti-laporan', 'public');
+    $buktiPath = $request->file('bukti')->store('bukti-laporan', 'private');
 }
 
 \App\Models\Laporan::create([
@@ -47,6 +48,51 @@ if ($request->hasFile('bukti')) {
         return redirect('/riwayat')
     ->with('success', 'Laporan berhasil dikirim!');
     }
+    public function bukti(int $id)
+{
+    $laporan = \App\Models\Laporan::findOrFail($id);
+
+    $user = Auth::user();
+
+    // Hanya mahasiswa pemilik laporan atau admin yang boleh melihat.
+    if ($user->role === 'mahasiswa' && $laporan->user_id != $user->id) {
+        abort(403, 'Kamu tidak memiliki akses ke foto ini.');
+    }
+
+    if (!in_array($user->role, ['mahasiswa', 'admin'])) {
+        abort(403);
+    }
+
+    $path = $laporan->bukti;
+    
+
+    if (!$path) {
+        abort(404);
+    }
+
+    // Foto baru tersimpan di penyimpanan privat.
+ if (Storage::disk('private')->exists($path)) {
+
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
+    return response()->file(
+        Storage::disk('private')->path($path),
+        [
+            'Content-Type' => Storage::disk('private')->mimeType($path),
+            'Content-Disposition' => 'inline',
+        ]
+    );
+}
+
+    // Mendukung foto lama yang masih tersimpan di public.
+    if (Storage::disk('public')->exists($path)) {
+    return redirect(Storage::disk('public')->url($path));
+}
+
+    abort(404, 'Foto bukti tidak ditemukan.');
+}
 }
 
 
