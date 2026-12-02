@@ -22,11 +22,16 @@
         }
 
         .sidebar {
-            width: 240px;
-            background: #142747;
-            color: white;
-            padding: 28px 20px;
-        }
+    width: 240px;
+    min-height: 100vh;
+    background: #142747;
+    color: white;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+        
 
         .logo {
             font-size: 23px;
@@ -37,6 +42,43 @@
         .logo span {
             color: #60a5fa;
         }
+        .menu {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.logout-form {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid rgba(248, 113, 113, 0.20);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.logout-button:hover {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(220, 38, 38, 0.20);
+}
+
 
         .menu a {
             display: block;
@@ -206,28 +248,25 @@
     <aside class="sidebar">
         <div class="logo">Lapor<span>Kampus</span></div>
 
-        <nav class="menu">
-            <a href="/dashboard" class="active">Dashboard</a>
-            <a href="/buat-laporan">Buat Laporan</a>
-            <a href="/riwayat">Riwayat Laporan</a>
-            <form action="{{ route('logout') }}" method="POST">
-    @csrf
-    <button type="submit" style="
-        display: block;
-        width: 100%;
-        text-align: left;
-        color: #cbd5e1;
-        background: transparent;
-        border: none;
-        padding: 14px;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;
-    ">
-        Keluar
-    </button>
-</form>
-        </nav>
+        
+<nav class="menu">
+    <a href="/dashboard" class="active">Dashboard</a>
+    <a href="/buat-laporan">Buat Laporan</a>
+    <a href="/riwayat">Riwayat Laporan</a>
+
+    <form action="{{ route('logout') }}"
+          method="POST"
+          class="logout-form"
+          onsubmit="return confirm('Apakah kamu yakin ingin keluar dari akun LaporKampus?');">
+        @csrf
+
+        <button type="submit" class="logout-button">
+    <span>⇥</span>
+    <span>Keluar</span>
+</button>
+    </form>
+</nav>
+
     </aside>
 
     <main class="main">

@@ -25,12 +25,16 @@
         }
 
         .sidebar {
-            width: 245px;
-            background: #142747;
-            color: white;
-            padding: 28px 18px;
-            flex-shrink: 0;
-        }
+    width: 245px;
+    min-height: 100vh;
+    background: #142747;
+    color: white;
+    padding: 28px 18px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+    
 
         .brand {
             font-size: 23px;
@@ -50,6 +54,16 @@
             margin: 22px 10px 12px;
             text-transform: uppercase;
         }
+        .menu {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.logout-form {
+    margin-top: auto;
+    padding-top: 20px;
+}
 
         .menu a {
             display: block;
@@ -60,6 +74,7 @@
             border-radius: 8px;
             font-size: 14px;
         }
+        
 
         .menu a.active,
         .menu a:hover {
@@ -246,26 +261,32 @@
         }
         
 
+
 .logout-button {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    padding: 13px 12px;
-    margin-bottom: 7px;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    color: #dce5f3;
-    text-decoration: none;
-    font-size: 14px;
-    font-family: inherit;
     text-align: left;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid rgba(248, 113, 113, 0.20);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
+    transition: all 0.25s ease;
 }
 
 .logout-button:hover {
-    background: #2563eb;
+    background: #dc2626;
     color: white;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(220, 38, 38, 0.20);
 }
+
 
 
     </style>
@@ -283,9 +304,17 @@
         <nav class="menu">
             <a href="/dashboard-admin" class="active">Dashboard</a>
             <a href="/admin/laporan">Daftar Laporan</a>
-            <form action="{{ route('logout-admin') }}" method="POST">
+            <form action="{{ route('logout-admin') }}"
+      method="POST"
+      class="logout-form"
+      onsubmit="return confirm('Apakah kamu yakin ingin keluar dari akun admin?');">
+
     @csrf
-    <button type="submit" class="logout-button">Keluar</button>
+
+    <button type="submit" class="logout-button">
+        <span>Keluar</span>
+    </button>
+
 </form>
         </nav>
     </aside>
@@ -300,80 +329,93 @@
             <div class="admin-badge">Administrator</div>
         </header>
 
-        <section class="stats">
-            <div class="stat-card">
-                <p>Total Laporan</p>
-                <h2>128</h2>
-                <small>Seluruh laporan masuk</small>
-            </div>
+        
+<section class="stats">
+    <div class="stat-card">
+        <p>Total Laporan</p>
+        <h2>{{ $totalLaporan }}</h2>
+        <small>Seluruh laporan masuk</small>
+    </div>
 
-            <div class="stat-card">
-                <p>Laporan Baru</p>
-                <h2>24</h2>
-                <small>Menunggu pemeriksaan</small>
-            </div>
+    <div class="stat-card">
+        <p>Laporan Baru</p>
+        <h2>{{ $laporanBaru }}</h2>
+        <small>Menunggu pemeriksaan</small>
+    </div>
 
-            <div class="stat-card">
-                <p>Sedang Diproses</p>
-                <h2>36</h2>
-                <small>Dalam penanganan</small>
-            </div>
+    <div class="stat-card">
+        <p>Sedang Diproses</p>
+        <h2>{{ $laporanDiproses }}</h2>
+        <small>Dalam penanganan</small>
+    </div>
 
-            <div class="stat-card">
-                <p>Selesai</p>
-                <h2>68</h2>
-                <small>Laporan telah ditangani</small>
-            </div>
-        </section>
+    <div class="stat-card">
+        <p>Selesai</p>
+        <h2>{{ $laporanSelesai }}</h2>
+        <small>Laporan telah ditangani</small>
+    </div>
+</section>
 
-        <section class="panel">
-            <div class="panel-header">
-                <h2>Laporan Terbaru</h2>
-                <a href="/admin/laporan">Lihat Semua &rarr;</a>
-            </div>
 
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Kode</th>
-                            <th>Judul Laporan</th>
-                            <th>Kategori</th>
-                            <th>Prioritas AI</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+            
+<table>
+    <thead>
+        <tr>
+            <th>Kode</th>
+            <th>Judul Laporan</th>
+            <th>Kategori</th>
+            <th>Prioritas AI</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
 
-                    <tbody>
-                        <tr>
-                            <td>LP-001</td>
-                            <td>Wi-Fi gedung sering terputus</td>
-                            <td>Fasilitas</td>
-                            <td class="priority">Tinggi</td>
-                            <td><span class="status new">Baru</span></td>
-                            <td><a class="action" href="/admin/laporan/detail">Lihat</a></td>
-                        </tr>
+    <tbody>
+        @forelse ($laporanTerbaru as $laporan)
+            <tr>
+                <td>LP-{{ str_pad($laporan->id, 3, '0', STR_PAD_LEFT) }}</td>
 
-                        <tr>
-                            <td>LP-002</td>
-                            <td>Proyektor ruang kelas tidak berfungsi</td>
-                            <td>Akademik</td>
-                            <td>Sedang</td>
-                            <td><span class="status process">Diproses</span></td>
-                            <td><a class="action" href="/admin/laporan/detail">Lihat</a></td>
-                        </tr>
+                <td>{{ $laporan->judul }}</td>
 
-                        <tr>
-                            <td>LP-003</td>
-                            <td>Lampu koridor mati</td>
-                            <td>Fasilitas</td>
-                            <td>Rendah</td>
-                            <td><span class="status done">Selesai</span></td>
-                            <td><a class="action" href="/admin/laporan/detail">Lihat</a></td>
-                        </tr>
-                    </tbody>
-                </table>
+                <td>{{ $laporan->kategori ?? '-' }}</td>
+
+                <td class="priority">
+                    {{ $laporan->prioritas ?? 'Belum ditentukan' }}
+                </td>
+
+                <td>
+                    @php
+                        $status = $laporan->status ?? 'Menunggu';
+
+                        $kelasStatus = match ($status) {
+                            'Diproses' => 'process',
+                            'Selesai' => 'done',
+                            default => 'new',
+                        };
+                    @endphp
+
+                    <span class="status {{ $kelasStatus }}">
+                        {{ $status }}
+                    </span>
+                </td>
+
+                <td>
+                    <a class="action"
+                       href="/admin/laporan/detail?id={{ $laporan->id }}">
+                        Lihat
+                    </a>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="6" style="text-align: center;">
+                    Belum ada laporan.
+                </td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
             </div>
         </section>
 

@@ -1,76 +1,107 @@
 <?php
-use App\Http\Controllers\laporanController;
+
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LaporanController;
+use App\Models\Laporan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-
+/*
+|--------------------------------------------------------------------------
+| Publik
+|--------------------------------------------------------------------------
+*/
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Autentikasi Mahasiswa
+|--------------------------------------------------------------------------
+*/
 Route::get('/login', function () {
     return view('login');
 })->name('login');
 
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
+
 Route::get('/register', function () {
     return view('register');
 })->name('register');
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.store');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Area Mahasiswa
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-    $laporans = \App\Models\laporan::where('user_id', \Illuminate\Support\Facades\Auth::id())
-        ->latest()
-        ->get();
+        $laporans = Laporan::where('user_id', Auth::id())
+            ->latest()
+            ->get();
 
-    $totalLaporan = $laporans->count();
+        $totalLaporan = $laporans->count();
+        $laporanDiproses = $laporans->where('status', 'Diproses')->count();
+        $laporanSelesai = $laporans->where('status', 'Selesai')->count();
 
-    $laporanDiproses = $laporans->where('status', 'Diproses')->count();
-
-    $laporanSelesai = $laporans->where('status', 'Selesai')->count();
-
-    return view('dashboard', compact(
-        'laporans',
-        'totalLaporan',
-        'laporanDiproses',
-        'laporanSelesai'
-    ));
-});
+        return view('dashboard', compact(
+            'laporans',
+            'totalLaporan',
+            'laporanDiproses',
+            'laporanSelesai'
+        ));
+    })->name('dashboard');
 
     Route::get('/buat-laporan', function () {
         return view('buat-laporan');
-    });
+    })->name('laporan.create');
 
     Route::get('/riwayat', [LaporanController::class, 'index'])
         ->name('riwayat');
-    Route::post('/laporan', [LaporanController::class, 'store'])
-        ->name('laporan.store');
-        
-Route::post('/laporan/{id}/batalkan', function ($id) {
-    $laporan = \App\Models\Laporan::where('user_id', \Illuminate\Support\Facades\Auth::id())
-        ->findOrFail($id);
 
-    if ($laporan->status !== 'Menunggu') {
+    Route::post('/laporan/{id}/batalkan', function ($id) {
+        $laporan = Laporan::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        if ($laporan->status !== 'Menunggu') {
+            return redirect('/riwayat')
+                ->with('error', 'Laporan tidak dapat dibatalkan karena sudah ditangani.');
+        }
+
+        $laporan->update([
+            'status' => 'Dibatalkan',
+        ]);
+
         return redirect('/riwayat')
-            ->with('error', 'Laporan tidak dapat dibatalkan karena sudah ditangani.');
-    }
-
-    $laporan->update([
-        'status' => 'Dibatalkan',
-    ]);
-
-    return redirect('/riwayat')
-        ->with('success', 'Laporan berhasil dibatalkan.');
-})->middleware('auth')->name('laporan.batalkan');
-
-    Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
+            ->with('success', 'Laporan berhasil dibatalkan.');
+    })->name('laporan.batalkan');
 });
 
+// Catatan: route ini sebelumnya memang tanpa middleware 'auth', dibiarkan apa adanya.
+Route::post('/laporan', [LaporanController::class, 'store'])
+    ->name('laporan.store');
 
+/*
+|--------------------------------------------------------------------------
+| Autentikasi Admin
+|--------------------------------------------------------------------------
+*/
 Route::get('/login-admin', function () {
     return view('login-admin');
-});
+})->name('login-admin');
 
-Route::post('/login-admin', [\App\Http\Controllers\AuthController::class, 'loginAdmin']);
+Route::post('/login-admin', [AuthController::class, 'loginAdmin'])
+    ->name('login-admin.process');
+
 Route::post('/logout-admin', function () {
     Auth::logout();
     request()->session()->invalidate();
@@ -79,40 +110,57 @@ Route::post('/logout-admin', function () {
     return redirect('/login-admin');
 })->name('logout-admin');
 
-Route::get('/dashboard-admin', function () {
-    return view('dashboard-admin');
-})->middleware('admin');
+/*
+|--------------------------------------------------------------------------
+| Area Admin
+|--------------------------------------------------------------------------
+*/
+Route::middleware('admin')->group(function () {
+    Route::get('/dashboard-admin', function () {
+        $totalLaporan = Laporan::count();
+        $laporanBaru = Laporan::where('status', 'Menunggu')->count();
+        $laporanDiproses = Laporan::where('status', 'Diproses')->count();
+        $laporanSelesai = Laporan::where('status', 'Selesai')->count();
 
-Route::get('/admin/laporan', function () {
-    $laporans = \App\Models\Laporan::latest()->get();
-    return view('daftar-laporan', compact('laporans'));
-})->middleware('admin');
+        $laporanTerbaru = Laporan::latest()
+            ->take(5)
+            ->get();
 
-Route::get('/admin/laporan/detail', function (\Illuminate\Http\Request $request) {
-    $laporan = \App\Models\Laporan::findOrFail($request->query('id'));
-    return view('detail-laporan-admin', compact('laporan'));
-})->middleware('admin');
+        return view('dashboard-admin', compact(
+            'totalLaporan',
+            'laporanBaru',
+            'laporanDiproses',
+            'laporanSelesai',
+            'laporanTerbaru'
+        ));
+    })->name('dashboard-admin');
 
-Route::post('/admin/laporan/{id}/status', function (\Illuminate\Http\Request $request, $id) {
-    $data = $request->validate([
-        'status' => 'required|in:Menunggu,Diproses,Selesai',
-        'catatan' => 'nullable|string|max:5000',
-    ]);
+    Route::get('/admin/laporan', function () {
+        $laporans = Laporan::latest()->get();
 
-    $laporan = \App\Models\Laporan::findOrFail($id);
+        return view('daftar-laporan', compact('laporans'));
+    })->name('admin.laporan.index');
 
-    $laporan->update([
-        'status' => $data['status'],
-        'catatan' => $data['catatan'] ?? null,
-    ]);
+    Route::get('/admin/laporan/detail', function (Request $request) {
+        $laporan = Laporan::findOrFail($request->query('id'));
 
-    return redirect('/admin/laporan/detail?id=' . $id)
-        ->with('success', 'Status dan catatan laporan berhasil disimpan.');
-})->name('admin.laporan.status')->middleware('admin');
+        return view('detail-laporan-admin', compact('laporan'));
+    })->name('admin.laporan.detail');
 
-;
-Route::post('/register', [AuthController::class, 'register'])
-    ->name('register.store');
+    Route::post('/admin/laporan/{id}/status', function (Request $request, $id) {
+        $data = $request->validate([
+            'status' => 'required|in:Menunggu,Diproses,Selesai',
+            'catatan' => 'nullable|string|max:5000',
+        ]);
 
-Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.process');
+        $laporan = Laporan::findOrFail($id);
+
+        $laporan->update([
+            'status' => $data['status'],
+            'catatan' => $data['catatan'] ?? null,
+        ]);
+
+        return redirect('/admin/laporan/detail?id=' . $id)
+            ->with('success', 'Status dan catatan laporan berhasil disimpan.');
+    })->name('admin.laporan.status');
+});

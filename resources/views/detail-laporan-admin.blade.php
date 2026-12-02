@@ -335,21 +335,54 @@
 
                 </section>
 
-                <section class="panel">
-                    <h2>Riwayat Penanganan</h2>
+                
+<section class="panel">
+    <h2>Riwayat Penanganan</h2>
 
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <strong>Laporan dibuat</strong>
-                            <p class="muted">Laporan diterima oleh sistem.</p>
-                        </div>
+    <div class="timeline">
+        <div class="timeline-item">
+            <strong>Laporan dibuat</strong>
+            <p class="muted">
+                Laporan diterima oleh sistem.
+            </p>
+        </div>
 
-                        <div class="timeline-item">
-                            <strong>Menunggu pemeriksaan</strong>
-                            <p class="muted">Admin belum memperbarui status.</p>
-                        </div>
-                    </div>
-                </section>
+        <div class="timeline-item">
+            <strong>Menunggu pemeriksaan</strong>
+            <p class="muted">
+                Laporan tercatat dalam sistem.
+            </p>
+        </div>
+
+        @if (in_array($laporan->status, ['Diproses', 'Selesai']))
+            <div class="timeline-item">
+                <strong>Diproses</strong>
+                <p class="muted">
+                    Laporan sedang ditangani oleh admin.
+                </p>
+            </div>
+        @endif
+
+        @if ($laporan->status === 'Selesai')
+            <div class="timeline-item">
+                <strong>Laporan selesai</strong>
+                <p class="muted">
+                    Laporan telah selesai ditangani.
+                </p>
+            </div>
+        @endif
+
+        @if ($laporan->status === 'Dibatalkan')
+            <div class="timeline-item">
+                <strong>Laporan dibatalkan</strong>
+                <p class="muted">
+                    Laporan telah dibatalkan.
+                </p>
+            </div>
+        @endif
+    </div>
+</section>
+
             </div>
 
             <div>

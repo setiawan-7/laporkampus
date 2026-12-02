@@ -9,94 +9,89 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-   
-public function register(Request $request)
-{
-    $data = $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:users,email',
-        'password' => 'required|string|min:8',
-    ]);
 
-    User::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'password' => Hash::make($data['password']),
-    ]);
+    public function register(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8',
+        ]);
 
-    return redirect('/login')
-        ->with('success', 'Akun berhasil dibuat. Silakan login.');
-}
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+        ]);
 
-public function login(Request $request)
-{
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required|string',
-    ]);
-
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-
-        return redirect('/dashboard');
-        
-    
+        return redirect('/login')
+            ->with('success', 'Akun berhasil dibuat. Silakan login.');
     }
 
-    return back()
-        ->withErrors([
-            'email' => 'Email atau password yang dimasukkan salah.',
-        ])
-        ->onlyInput('email');
-}
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
 
-public function loginAdmin(Request $request)
-{
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required|string',
-    ]);
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
-    if (Auth::attempt($credentials)) {
-        if (Auth::user()->role !== 'admin') {
-            Auth::logout();
-
-            return back()->withErrors([
-                'email' => 'Akun ini bukan akun admin.',
-            ])->onlyInput('email');
+            return redirect('/dashboard');
         }
 
-        $request->session()->regenerate();
-
-        return redirect('/dashboard-admin');
+        return back()
+            ->withErrors([
+                'email' => 'Email atau password yang dimasukkan salah.',
+            ])
+            ->onlyInput('email');
     }
 
-    return back()
-        ->withErrors([
-            'email' => 'Email atau password admin salah.',
-        ])
-        ->onlyInput('email');
+    public function loginAdmin(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        if (Auth::attempt($credentials)) {
+            if (Auth::user()->role !== 'admin') {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'Akun ini bukan akun admin.',
+                ])->onlyInput('email');
+            }
+
+            $request->session()->regenerate();
+
+            return redirect('/dashboard-admin');
+        }
+
+        return back()
+            ->withErrors([
+                'email' => 'Email atau password admin salah.',
+            ])
+            ->onlyInput('email');
+    }
+
+
+    public function logout(Request $request)
+    {
+        $isAdmin = Auth::check() && Auth::user()->role === 'admin';
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if ($isAdmin) {
+            return redirect('/login-admin')
+                ->with('success', 'Admin berhasil logout.');
+        }
+
+        return redirect('/login')
+            ->with('success', 'Anda berhasil logout.');
+    }
 }
-
-
-public function logout(Request $request)
-{
-    $isAdmin = Auth::check() && Auth::user()->role === 'admin';
-
-    Auth::logout();
-
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    if ($isAdmin) {
-        return redirect('/login-admin')
-            ->with('success', 'Admin berhasil logout.');
-    }
-
-    return redirect('/login')
-        ->with('success', 'Anda berhasil logout.');
-}
-
-
-
-    }

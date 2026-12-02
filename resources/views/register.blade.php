@@ -117,6 +117,17 @@
             Daftar untuk mulai menyampaikan keluhan dan
             memantau laporan kampusmu.
         </p>
+        @if ($errors->any())
+    <div style="color: red; margin-bottom: 15px;">
+        @foreach ($errors->all() as $error)
+            <p>{{ $error }}</p>
+        @endforeach
+    </div>
+@endif
+
+@if (session('success'))
+    <p style="color: green;">{{ session('success') }}</p>
+@endif
 
         <form action="{{ route('register.store') }}" method="POST">
             @csrf
