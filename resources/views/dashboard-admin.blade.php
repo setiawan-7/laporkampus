@@ -51,7 +51,7 @@
         .menu-label {
             font-size: 11px;
             color: #9eafc9;
-            margin: 22px 10px 12px;
+            margin: 12px 10px 12px;
             text-transform: uppercase;
         }
         .menu {

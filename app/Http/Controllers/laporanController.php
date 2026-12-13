@@ -22,7 +22,8 @@ class laporanController extends Controller
             'judul' => 'required|string|max:255',
             'kategori' => 'required|string|max:255',
             'prioritas' => 'required|string|max:255',
-            'lokasi' => 'required|string|max:255',
+'unit_tujuan' => 'required|string|max:255',
+'lokasi' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'bukti' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -39,7 +40,8 @@ if ($request->hasFile('bukti')) {
     'judul' => $data['judul'],
     'kategori' => $data['kategori'],
     'prioritas' => $data['prioritas'],
-    'lokasi' => $data['lokasi'],
+'unit_tujuan' => $data['unit_tujuan'],
+'lokasi' => $data['lokasi'],
     'deskripsi' => $data['deskripsi'],
     'bukti' => $buktiPath,
     'status' => 'Menunggu',
@@ -53,6 +55,7 @@ if ($request->hasFile('bukti')) {
     $laporan = \App\Models\Laporan::findOrFail($id);
 
     $user = Auth::user();
+    
 
     // Hanya mahasiswa pemilik laporan atau admin yang boleh melihat.
     if ($user->role === 'mahasiswa' && $laporan->user_id != $user->id) {

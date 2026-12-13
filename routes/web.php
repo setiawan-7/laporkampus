@@ -1,5 +1,7 @@
+
 <?php
 
+use App\Services\GeminiService;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanController;
 use App\Models\Laporan;
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 | Publik
 |--------------------------------------------------------------------------
 */
+
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
@@ -21,6 +24,7 @@ Route::get('/', function () {
 | Autentikasi Mahasiswa
 |--------------------------------------------------------------------------
 */
+
 Route::get('/login', function () {
     return view('login');
 })->name('login');
@@ -43,9 +47,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 | Area Mahasiswa
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('mahasiswa')->group(function () {
+
     Route::get('/laporan/{id}/bukti', [LaporanController::class, 'bukti'])
-    ->name('laporan.bukti');
+        ->name('laporan.bukti');
+
     Route::get('/dashboard', function () {
         $laporans = Laporan::where('user_id', Auth::id())
             ->latest()
@@ -66,6 +73,57 @@ Route::middleware('mahasiswa')->group(function () {
     Route::get('/buat-laporan', function () {
         return view('buat-laporan');
     })->name('laporan.create');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Analisis AI Gabungan
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post('/laporan/analisis-ai', function (Request $request, GeminiService $gemini) {
+
+        $data = $request->validate([
+            'deskripsi' => 'required|string|min:10|max:5000',
+        ]);
+
+        $kategoriTersedia = [
+            'Fasilitas Kampus',
+            'Akademik',
+            'Kebersihan',
+            'Pelayanan Administrasi',
+            'Teknologi dan Sistem Informasi',
+            'Lainnya',
+        ];
+
+        $prioritasTersedia = [
+            'Rendah',
+            'Sedang',
+            'Tinggi',
+        ];
+
+        $unitTersedia = [
+            'Sarana dan Prasarana',
+            'Akademik',
+            'Teknologi Informasi',
+            'Administrasi',
+            'Kebersihan dan Lingkungan',
+        ];
+
+        try {
+            $hasil = $gemini->analyzeReport(
+                $data['deskripsi'],
+                $kategoriTersedia,
+                $prioritasTersedia,
+                $unitTersedia
+            );
+
+            return response()->json($hasil);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'AI gagal menganalisis laporan. Silakan coba lagi.',
+            ], 503);
+        }
+    })->name('laporan.analisis-ai');
 
     Route::get('/riwayat', [LaporanController::class, 'index'])
         ->name('riwayat');
@@ -90,7 +148,7 @@ Route::middleware('mahasiswa')->group(function () {
 
 // Catatan: route ini sebelumnya memang tanpa middleware 'auth', dibiarkan apa adanya.
 Route::post('/laporan', [LaporanController::class, 'store'])
-->middleware('mahasiswa')
+    ->middleware('mahasiswa')
     ->name('laporan.store');
 
 /*
@@ -98,6 +156,7 @@ Route::post('/laporan', [LaporanController::class, 'store'])
 | Autentikasi Admin
 |--------------------------------------------------------------------------
 */
+
 Route::get('/login-admin', function () {
     return view('login-admin');
 })->name('login-admin');
@@ -118,9 +177,12 @@ Route::post('/logout-admin', function () {
 | Area Admin
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('admin')->group(function () {
+
     Route::get('/admin/laporan/{id}/bukti', [LaporanController::class, 'bukti'])
-    ->name('admin.laporan.bukti');
+        ->name('admin.laporan.bukti');
+
     Route::get('/dashboard-admin', function () {
         $totalLaporan = Laporan::count();
         $laporanBaru = Laporan::where('status', 'Menunggu')->count();

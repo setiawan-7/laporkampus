@@ -197,6 +197,7 @@
             <th>Judul Laporan</th>
             <th>Tanggal</th>
             <th>Kategori</th>
+            <th>Unit Tujuan</th>
             <th>Prioritas</th>
             <th>Status</th>
             <th>Bukti Foto</th>
@@ -211,6 +212,7 @@
                 <td>{{ $laporan->judul }}</td>
                 <td>{{ $laporan->created_at->format('d/m/Y') }}</td>
                 <td>{{ $laporan->kategori ?? '-' }}</td>
+                <td>{{ $laporan->unit_tujuan ?? '-' }}</td>
                 <td>{{ $laporan->prioritas ?? '-' }}</td>
                 
 <td>{{ $laporan->status }}</td>
@@ -251,7 +253,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="8" class="empty">
+                <td colspan="9" class="empty">
                     Belum ada laporan yang dikirim.<br>
                     Laporan kamu akan ditampilkan di sini.
                 </td>
