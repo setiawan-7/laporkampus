@@ -15,11 +15,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Akun Admin
+        User::updateOrCreate(
+            ['email' => env('SEED_ADMIN_EMAIL', 'admin@laporkampus.test')],
+            [
+                'name' => 'Administrator LaporKampus',
+                'nim' => null, // Ganti mis. 'ADMIN001' jika kolom nim di migration NOT NULL
+                'role' => 'admin',
+                'password' => env('SEED_ADMIN_PASSWORD', 'GantiPasswordAdmin123!'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Akun Mahasiswa (untuk uji coba login)
+        User::updateOrCreate(
+            ['email' => env('SEED_MHS_EMAIL', 'mahasiswa@laporkampus.test')],
+            [
+                'name' => 'Mahasiswa Uji Coba',
+                'nim' => '2300000001',
+                'role' => 'mahasiswa',
+                'password' => env('SEED_MHS_PASSWORD', 'GantiPasswordMhs123!'),
+            ]
+        );
     }
 }
